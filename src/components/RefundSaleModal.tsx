@@ -179,91 +179,133 @@ export function RefundSaleModal(props: RefundSaleModalProps): React.ReactElement
 
     const grossDisplay = formatCurrency(sale.grossAmount, sale.currency, config.locale ?? "en-US");
 
+    const busy = submitState.kind === "submitting";
+    const fieldClass = "mt-1.5 block w-full h-[72px] resize-none rounded-[10px] border border-zinc-200 px-3 py-2.5 text-[13.5px] font-normal text-zinc-900 outline-none focus:border-zinc-400 disabled:bg-zinc-50";
+
     return (
-        <Dialog.Root open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+        <Dialog.Root open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
             <Dialog.Portal>
-                <Dialog.Overlay data-testid="refund-modal-overlay" />
-                <Dialog.Content data-testid="refund-modal-content">
-                    <Dialog.Title>Refund this sale?</Dialog.Title>
-                    <Dialog.Description>
-                        The buyer will be refunded the full amount and notified by email.
-                        This action cannot be undone.
-                    </Dialog.Description>
-
-                    <dl data-testid="refund-modal-summary">
-                        <div>
-                            <dt>Buyer</dt>
-                            <dd data-testid="refund-modal-buyer">{buyerLabel(sale)}</dd>
-                        </div>
-                        <div>
-                            <dt>Amount</dt>
-                            <dd data-testid="refund-modal-amount">{grossDisplay}</dd>
-                        </div>
-                        <div>
-                            <dt>Status</dt>
-                            <dd data-testid="refund-modal-eligibility">
-                                {eligibility.eligible ? "Eligible for refund" : eligibility.reason}
-                            </dd>
-                        </div>
-                    </dl>
-
-                    {eligibility.isBypass ? (
-                        <div role="alert" data-testid="refund-modal-bypass-banner">
-                            <strong>Past the standard refund window.</strong>{" "}
-                            By refunding, you'll reduce your community's next payout by {grossDisplay}.
-                            Refunds aren't available once the payout has been sent to your account.
-                            At that point, issue refunds directly from your Stripe dashboard.
-                        </div>
-                    ) : null}
-
-                    <label htmlFor="refund-reason">
-                        Reason <span aria-hidden="true">*</span>
-                        <textarea
-                            id="refund-reason"
-                            data-testid="refund-modal-reason"
-                            value={reason}
-                            onChange={(e) => setReason(e.target.value)}
-                            disabled={!eligibility.eligible || submitState.kind === "submitting"}
-                            maxLength={MAX_REASON_LEN}
-                            placeholder="e.g. Buyer reported product damaged on arrival"
-                            required
-                        />
-                        <span data-testid="refund-modal-reason-counter" aria-live="polite">
-                            {trimmedReason.length}/{MAX_REASON_LEN}
+                <Dialog.Overlay data-testid="refund-modal-overlay" className="fixed inset-0 z-[100] bg-black/40" />
+                <Dialog.Content
+                    data-testid="refund-modal-content"
+                    className="fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-[400px] max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white shadow-2xl outline-none"
+                >
+                    {/* Header: the icon in a grey well, title over the line, X at the top right. */}
+                    <div className="flex items-start gap-3 px-5 pt-5">
+                        <span
+                            aria-hidden="true"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-600"
+                            style={{ background: "color-mix(in srgb, currentColor 10%, transparent)" }}
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                            </svg>
                         </span>
-                    </label>
-
-                    {eligibility.isBypass ? (
-                        <label htmlFor="refund-bypass-reason">
-                            Why are you refunding past the standard window? <span aria-hidden="true">*</span>
-                            <textarea
-                                id="refund-bypass-reason"
-                                data-testid="refund-modal-bypass-reason"
-                                value={bypassReason}
-                                onChange={(e) => setBypassReason(e.target.value)}
-                                disabled={submitState.kind === "submitting"}
-                                maxLength={MAX_REASON_LEN}
-                                placeholder="e.g. Buyer was a no-show; offered goodwill refund the morning after"
-                                required
-                            />
-                            <span data-testid="refund-modal-bypass-reason-counter" aria-live="polite">
-                                {trimmedBypassReason.length}/{MAX_REASON_LEN}
-                            </span>
-                        </label>
-                    ) : null}
-
-                    {submitState.kind === "error" ? (
-                        <div role="alert" data-testid="refund-modal-error" data-error-code={submitState.code ?? ""}>
-                            {submitState.message}
+                        <div className="min-w-0 flex-1 self-center">
+                            <Dialog.Title className="text-[15px] font-semibold leading-snug text-zinc-900">Refund this sale?</Dialog.Title>
+                            <Dialog.Description className="mt-0.5 text-[12.5px] leading-snug text-zinc-500">
+                                The buyer will be refunded the full amount and notified by email.
+                                This action cannot be undone.
+                            </Dialog.Description>
                         </div>
-                    ) : null}
+                        <Dialog.Close asChild>
+                            <button
+                                type="button"
+                                aria-label="Close"
+                                disabled={busy}
+                                className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 cursor-pointer hover:bg-zinc-200 disabled:opacity-40"
+                            >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+                                </svg>
+                            </button>
+                        </Dialog.Close>
+                    </div>
 
-                    <div data-testid="refund-modal-actions">
+                    <div className="px-5 pt-4 pb-4">
+                        <dl data-testid="refund-modal-summary" className="rounded-xl border border-zinc-200 divide-y divide-zinc-100 overflow-hidden">
+                            <div className="flex items-center justify-between gap-3.5 px-4 py-3">
+                                <dt className="text-[13px] text-zinc-500 shrink-0">Buyer</dt>
+                                <dd data-testid="refund-modal-buyer" className="m-0 min-w-0 truncate text-right text-sm font-medium text-zinc-900">{buyerLabel(sale)}</dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3.5 px-4 py-3">
+                                <dt className="text-[13px] text-zinc-500 shrink-0">Amount</dt>
+                                <dd data-testid="refund-modal-amount" className="m-0 text-right text-sm font-semibold text-zinc-900 tabular-nums">{grossDisplay}</dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3.5 px-4 py-3">
+                                <dt className="text-[13px] text-zinc-500 shrink-0">Status</dt>
+                                <dd data-testid="refund-modal-eligibility" className="m-0 min-w-0 text-right text-[13px] text-zinc-700">
+                                    {eligibility.eligible ? "Eligible for refund" : eligibility.reason}
+                                </dd>
+                            </div>
+                        </dl>
+
+                        {eligibility.isBypass ? (
+                            <div role="alert" data-testid="refund-modal-bypass-banner" className="mt-3.5 rounded-xl bg-zinc-50 px-4 py-3 text-[12.5px] leading-relaxed text-zinc-600">
+                                <strong className="font-semibold text-zinc-900">Past the standard refund window.</strong>{" "}
+                                By refunding, you'll reduce your community's next payout by {grossDisplay}.
+                                Refunds aren't available once the payout has been sent to your account.
+                                At that point, issue refunds directly from your Stripe dashboard.
+                            </div>
+                        ) : null}
+
+                        <label htmlFor="refund-reason" className="mt-3.5 block text-[13px] font-medium text-zinc-900">
+                            <span className="flex items-baseline justify-between gap-3">
+                                <span>Reason <span aria-hidden="true">*</span></span>
+                                <span data-testid="refund-modal-reason-counter" aria-live="polite" className="text-[11.5px] font-normal text-zinc-400 tabular-nums">
+                                    {trimmedReason.length}/{MAX_REASON_LEN}
+                                </span>
+                            </span>
+                            <textarea
+                                id="refund-reason"
+                                data-testid="refund-modal-reason"
+                                value={reason}
+                                onChange={(e) => setReason(e.target.value)}
+                                disabled={!eligibility.eligible || busy}
+                                maxLength={MAX_REASON_LEN}
+                                placeholder="e.g. Buyer reported product damaged on arrival"
+                                required
+                                className={fieldClass}
+                            />
+                        </label>
+
+                        {eligibility.isBypass ? (
+                            <label htmlFor="refund-bypass-reason" className="mt-3.5 block text-[13px] font-medium text-zinc-900">
+                                <span className="flex items-baseline justify-between gap-3">
+                                    <span>Why are you refunding past the standard window? <span aria-hidden="true">*</span></span>
+                                    <span data-testid="refund-modal-bypass-reason-counter" aria-live="polite" className="text-[11.5px] font-normal text-zinc-400 tabular-nums">
+                                        {trimmedBypassReason.length}/{MAX_REASON_LEN}
+                                    </span>
+                                </span>
+                                <textarea
+                                    id="refund-bypass-reason"
+                                    data-testid="refund-modal-bypass-reason"
+                                    value={bypassReason}
+                                    onChange={(e) => setBypassReason(e.target.value)}
+                                    disabled={busy}
+                                    maxLength={MAX_REASON_LEN}
+                                    placeholder="e.g. Buyer was a no-show; offered goodwill refund the morning after"
+                                    required
+                                    className={fieldClass}
+                                />
+                            </label>
+                        ) : null}
+
+                        {submitState.kind === "error" ? (
+                            <div role="alert" data-testid="refund-modal-error" data-error-code={submitState.code ?? ""} className="mt-3 text-[12.5px] leading-relaxed text-red-600">
+                                {submitState.message}
+                            </div>
+                        ) : null}
+                    </div>
+
+                    {/* Footer: every button on the right; Cancel a muted fill, never a bare word. */}
+                    <div data-testid="refund-modal-actions" className="flex justify-end gap-2.5 border-t border-zinc-100 px-5 py-4">
                         <button
                             type="button"
                             data-testid="refund-modal-cancel"
                             onClick={onClose}
-                            disabled={submitState.kind === "submitting"}
+                            disabled={busy}
+                            className="inline-flex h-10 items-center justify-center rounded-[10px] bg-zinc-100 px-4 text-[13px] font-medium text-zinc-900 cursor-pointer hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             Cancel
                         </button>
@@ -272,8 +314,10 @@ export function RefundSaleModal(props: RefundSaleModalProps): React.ReactElement
                             data-testid="refund-modal-confirm"
                             onClick={handleConfirm}
                             disabled={!canSubmit}
+                            className="inline-flex h-10 items-center justify-center rounded-[10px] px-5 text-[13px] font-semibold text-white cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                            style={{ background: "var(--brand-color, #18181b)" }}
                         >
-                            {submitState.kind === "submitting" ? "Refunding…" : "Issue refund"}
+                            {busy ? "Refunding…" : "Issue refund"}
                         </button>
                     </div>
                 </Dialog.Content>

@@ -293,3 +293,21 @@ describe("RefundSaleModal — submission", () => {
         expect(screen.getByTestId("refund-modal-reason")).toHaveValue("");
     });
 });
+
+describe("RefundSaleModal — the refined window look", () => {
+    // It shipped with no styling at all, so it showed as plain text on the
+    // manage page. Same window as Refund both in event-management-ui.
+    it("is a centred card over a dimmed page, with an X at the top right", () => {
+        renderModal(makeSale());
+        expect(screen.getByTestId("refund-modal-overlay").className).toContain("fixed");
+        expect(screen.getByTestId("refund-modal-content").className).toMatch(/rounded-2xl/);
+        expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+    });
+
+    it("puts every footer button on the right, Cancel a muted fill and never a bare word", () => {
+        renderModal(makeSale());
+        expect(screen.getByTestId("refund-modal-actions").className).toContain("justify-end");
+        expect(screen.getByTestId("refund-modal-cancel").className).toContain("bg-zinc-100");
+        expect(screen.getByTestId("refund-modal-confirm").className).toContain("h-10");
+    });
+});

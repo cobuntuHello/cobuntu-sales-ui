@@ -35,7 +35,7 @@
 import React, { useState, useEffect } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { SaleRow } from "../types";
-import { useSalesUiConfig } from "../config";
+import { salesBaseUrl, useSalesUiConfig } from "../config";
 
 export interface RefundSaleModalProps {
     sale: SaleRow | null;
@@ -145,7 +145,7 @@ export function RefundSaleModal(props: RefundSaleModalProps): React.ReactElement
                 body.bypassReason = trimmedBypassReason;
             }
             const res = await fetch(
-                `${config.apiBaseUrl}/communities/${communityTag}/sales/${sale.id}/refund`,
+                `${salesBaseUrl(config, communityTag)}/${sale.id}/refund`,
                 {
                     method: "POST",
                     headers: { "Content-Type": "application/json", ...auth },

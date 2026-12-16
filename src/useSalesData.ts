@@ -17,7 +17,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { useSalesUiConfig } from "./config";
+import { salesBaseUrl, useSalesUiConfig } from "./config";
 import type { EntityType, SaleRow, SalesSummary } from "./types";
 
 interface UseSalesDataParams {
@@ -40,7 +40,7 @@ interface SalesDataState {
 
 export function useSalesData(params: UseSalesDataParams): SalesDataState {
     const { communityTag, entityType, entityId, timeRange = "1y" } = params;
-    const { apiBaseUrl, getAuthHeaders } = useSalesUiConfig();
+    const { apiBaseUrl, salesUrl, getAuthHeaders } = useSalesUiConfig();
     const [sales, setSales] = useState<SaleRow[]>([]);
     const [summary, setSummary] = useState<SalesSummary | null>(null);
     const [loading, setLoading] = useState(true);
@@ -55,7 +55,7 @@ export function useSalesData(params: UseSalesDataParams): SalesDataState {
             try {
                 const auth = await getAuthHeaders();
                 const res = await fetch(
-                    `${apiBaseUrl}/communities/${communityTag}/sales?timeRange=${encodeURIComponent(timeRange)}`,
+                    `${salesBaseUrl({ apiBaseUrl, salesUrl }, communityTag)}?timeRange=${encodeURIComponent(timeRange)}`,
                     { headers: auth },
                 );
                 if (!res.ok) {
@@ -80,7 +80,7 @@ export function useSalesData(params: UseSalesDataParams): SalesDataState {
         }
         void load();
         return () => { cancelled = true; };
-    }, [apiBaseUrl, communityTag, entityType, entityId, timeRange, tick]);
+    }, [apiBaseUrl, salesUrl, communityTag, entityType, entityId, timeRange, tick]);
 
     return {
         sales,

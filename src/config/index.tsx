@@ -33,6 +33,21 @@ export interface SalesUiConfig {
      * Defaults to "en-US" when unset.
      */
     locale?: string;
+    /**
+     * Where a community's sales routes live. Defaults to
+     * `${apiBaseUrl}/communities/:tag/sales`. A partner site (for example
+     * tejahouse.com) passes its own proxy's per-event sales base instead, so
+     * the same refund window reaches the partner contract
+     * (`.../me/events/:id/manage/sales`) and never the app's own routes.
+     */
+    salesUrl?: (communityTag: string) => string;
+}
+
+/** The base every sales route hangs off: the host's `salesUrl`, else the app's. */
+export function salesBaseUrl(config: Pick<SalesUiConfig, "apiBaseUrl" | "salesUrl">, communityTag: string): string {
+    return config.salesUrl
+        ? config.salesUrl(communityTag)
+        : `${config.apiBaseUrl}/communities/${communityTag}/sales`;
 }
 
 const SalesUiContext = createContext<SalesUiConfig | null>(null);

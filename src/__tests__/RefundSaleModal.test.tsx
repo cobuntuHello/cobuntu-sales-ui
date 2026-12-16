@@ -36,7 +36,11 @@ function makeSale(overrides: Partial<SaleRow> = {}): SaleRow {
     };
 }
 
-function renderModal(sale: SaleRow | null, props: Partial<React.ComponentProps<typeof RefundSaleModal>> = {}) {
+function renderModal(
+    sale: SaleRow | null,
+    props: Partial<React.ComponentProps<typeof RefundSaleModal>> = {},
+    configOverrides: Partial<React.ComponentProps<typeof SalesUiConfigProvider>["config"]> = {},
+) {
     const onClose = vi.fn();
     const onRefunded = vi.fn();
     const utils = render(
@@ -45,6 +49,7 @@ function renderModal(sale: SaleRow | null, props: Partial<React.ComponentProps<t
                 apiBaseUrl: "https://api.test",
                 getAuthHeaders: () => ({ Authorization: "Bearer test-token" }),
                 locale: "en-US",
+                ...configOverrides,
             }}
         >
             <RefundSaleModal
@@ -181,6 +186,22 @@ describe("RefundSaleModal — submission", () => {
 
         await waitFor(() => expect(onRefunded).toHaveBeenCalledWith("sale-123"));
         await waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
+
+    it("POSTs to the host's salesUrl when one is set (a partner site's per-event sales)", async () => {
+        const fetchMock: any = vi.fn(() => Promise.resolve(new Response(JSON.stringify({
+            refund: { id: "r1", saleId: "sale-123", amount: 5000, status: "COMPLETED", refundType: "HOST_CANCELLATION", reason: "test" },
+        }), { status: 200 })));
+        vi.stubGlobal("fetch", fetchMock);
+
+        const user = userEvent.setup();
+        renderModal(makeSale(), {}, { salesUrl: (tag) => `/api/cobuntu/${tag}/me/events/ev-1/manage/sales` });
+        await user.type(screen.getByTestId("refund-modal-reason"), "Buyer cancelled at the door");
+        await user.click(screen.getByTestId("refund-modal-confirm"));
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+        const call = fetchMock.mock.calls[0] as [string, RequestInit];
+        expect(call[0]).toBe("/api/cobuntu/pbn/me/events/ev-1/manage/sales/sale-123/refund");
     });
 
     it("renders the server error message on 409 POLICY_BLOCKED", async () => {

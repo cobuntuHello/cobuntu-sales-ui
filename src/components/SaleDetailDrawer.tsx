@@ -162,8 +162,8 @@ export function SaleDetailDrawer(props: SaleDetailDrawerProps): React.ReactEleme
     return (
         <Dialog.Root open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
             <Dialog.Portal>
-                <Dialog.Overlay data-testid="sale-detail-overlay" className="fixed inset-0 bg-zinc-900/40" />
-                <Dialog.Content data-testid="sale-detail-drawer" className="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-xl p-6 overflow-y-auto">
+                <Dialog.Overlay data-window-dim="" data-testid="sale-detail-overlay" className="fixed inset-0 bg-zinc-900/40" />
+                <Dialog.Content data-window="sm" data-testid="sale-detail-drawer" className="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-xl p-6 overflow-y-auto">
                     <Dialog.Title className="text-base font-semibold text-zinc-900">Sale detail</Dialog.Title>
                     <Dialog.Description className="text-xs text-zinc-500 mt-1">
                         {sale.eventId ? "Event ticket" : "Product"} · {formatDate(sale.createdAt, locale)}

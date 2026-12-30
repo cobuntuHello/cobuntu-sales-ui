@@ -158,3 +158,13 @@ describe("SaleDetailDrawer — deliverables", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });
+
+describe("[ENG-007] SaleDetailDrawer on a dark community", () => {
+    // Its layer is a grey the community app turns WHITE on a dark community, so
+    // without the marker the page behind went lighter instead of darker.
+    it("marks the drawer and the layer behind it", () => {
+        renderDrawer(makeSale());
+        expect(screen.getByTestId("sale-detail-overlay")).toHaveAttribute("data-window-dim");
+        expect(screen.getByTestId("sale-detail-drawer")).toHaveAttribute("data-window", "sm");
+    });
+});

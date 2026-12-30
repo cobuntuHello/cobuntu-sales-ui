@@ -332,3 +332,12 @@ describe("RefundSaleModal — the refined window look", () => {
         expect(screen.getByTestId("refund-modal-confirm").className).toContain("h-10");
     });
 });
+
+describe("[ENG-007] RefundSaleModal on a dark community", () => {
+    // The community app lifts what carries these markers off a black page.
+    it("marks the window and the layer behind it", () => {
+        renderModal(makeSale());
+        expect(screen.getByTestId("refund-modal-overlay")).toHaveAttribute("data-window-dim");
+        expect(screen.getByTestId("refund-modal-content")).toHaveAttribute("data-window", "");
+    });
+});

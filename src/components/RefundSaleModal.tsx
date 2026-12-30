@@ -185,8 +185,9 @@ export function RefundSaleModal(props: RefundSaleModalProps): React.ReactElement
     return (
         <Dialog.Root open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
             <Dialog.Portal>
-                <Dialog.Overlay data-testid="refund-modal-overlay" className="fixed inset-0 z-[100] bg-black/40" />
+                <Dialog.Overlay data-window-dim="" data-testid="refund-modal-overlay" className="fixed inset-0 z-[100] bg-black/40" />
                 <Dialog.Content
+                    data-window=""
                     data-testid="refund-modal-content"
                     className="fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-[400px] max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white shadow-2xl outline-none"
                 >
